@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="./favicon.png">
+    <title>cook4girl</title>
+    <style>
+        tbody tr:hover {
+            background-color: #2a2d2e; 
+        }
+        tbody td {
+            font-weight: lighter; 
+        }
+        body {
+            background-color: #1e1e1e;   
+            color: #cccccc;              
+        }
+        table {
+            background-color: #1e1e1e;
+            color: #cccccc;
+            border-color: #3c3c3c;
+        }
+        th, td {
+            border-color: #3c3c3c;
+            color: #cccccc;              
+        }
+        input, button {
+            background-color: #2d2d2d;
+            color: #cccccc;
+            border: 1px solid #3c3c3c;
+        }
+    </style>
+</head>
+<body>
+    <table border="1" style="text-align: center;"> 
+        <thead>
+            <tr>
+                <th style="width: 150px;height: 100px">ABCEFGHIJKLMN-USDT-SWAP</th>
+                <th style="width: 150px;height: 100px">le/se</th>
+                <th style="width: 150px;height: 100px">by/sl</th>
+                <th style="width: 150px;height: 100px">af</th>
+                <th style="width: 150px;height: 100px">lf/ld/lg<br>sf/sd/sg</th>
+                <th style="width: 150px;height: 100px">ls/ss</th>
+                <th style="width: 150px;height: 100px">ln/sn</th>
+                <th style="width: 250px;height: 100px">lp/sp</th>
+                <th style="width: 250px;height: 100px">lt/st</th>
+                <th style="width: 250px;height: 100px">lm/sm/mi</th>
+                <th style="width: 250px;height: 100px">lx/sx/cntId</th>
+                <th style="width: 150px;height: 100px">cnt</th>
+                <th style="width: 150px;height: 100px">us</th>
+                <th style="width: 150px;height: 100px">by1</th>
+                <th style="width: 150px;height: 100px">sl1</th>
+                <th style="width: 150px;height: 100px">af1</th>
+            </tr>
+        </thead>
+        <tbody id="tbody">
+        </tbody>
+    </table>
+    <script>
+        const tbody = document.getElementById('tbody');
+        let html = '' ;
+        for(let i=1 ;i<=100;++i )
+            html += ` 
+                <tr>
+                    <td>ABCD-USDT-SWAP</td>
+                    <td>0/0</td>
+                    <td>-000.00/-000.00</td>
+                    <td>-00.000</td>
+                    <td>-00.000/1/-00<br>-00.000/1/-00</td>
+                    <td>-00.000/-00.000</td>
+                    <td>000000/000000</td>
+                    <td>-000.00/-000.00</td>
+                    <td>-000.00/-000.00</td>
+                    <td>-000.00/-000.00/-000.00</td>
+                    <td>-000.00/-000.00/000000</td>
+                    <td><input type="text" name="cnt" onfocus="this.dataset.editing='1'" onblur="this.dataset.editing=''; sendRowData(this.closest('tr').cells[0].textContent,this.closest('tr').cells[1].textContent,this.name,this.value)" style="width: 96%; height: 100px;border: none;"></td>
+                    <td><input type="text" name="us" onfocus="this.dataset.editing='1'" onblur="this.dataset.editing=''; sendRowData(this.closest('tr').cells[0].textContent,this.closest('tr').cells[1].textContent,this.name,this.value)" style="width: 96%; height: 100px;border: none;"></td>
+                    <td><input type="text" name="by1" onfocus="this.dataset.editing='1'" onblur="this.dataset.editing=''; sendRowData(this.closest('tr').cells[0].textContent,this.closest('tr').cells[1].textContent,this.name,this.value)" style="width: 96%; height: 100px;border: none;"></td>
+                    <td><input type="text" name="sl1" onfocus="this.dataset.editing='1'" onblur="this.dataset.editing='';  sendRowData(this.closest('tr').cells[0].textContent,this.closest('tr').cells[1].textContent,this.name,this.value)" style="width: 96%; height: 100px;border: none;"></td>
+                    <td><input type="text" name="af1" onfocus="this.dataset.editing='1'" onblur="this.dataset.editing='';  sendRowData(this.closest('tr').cells[0].textContent,this.closest('tr').cells[1].textContent,this.name,this.value)" style="width: 96%; height: 100px;border: none;"></td>
+                </tr>
+            `;
+        tbody.innerHTML = html ;    
+        let ws = null, timeId = null , token = null ;
+        function connect() {
+            ws = new WebSocket('wss://cook4girl.top:8888/wss');
+            ws.onopen = () => {
+                timeId = setInterval(() => ws.send(JSON.stringify({ op:-1})), 1000);
+            }
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                for (let i = 0; i < data.length; i++) {
+                    const c = tbody.rows[i].cells , d = data[i] , row = tbody.rows[i] ;
+                    c[0].textContent = `${d.lc}`;
+                    c[1].textContent = `${d.le}/${d.se}`;
+                    if(d.cnt<=0){
+                        let str = d.le+d.lc+d.se , val = map.get(str) ;
+                        if (val !== undefined) 
+                            if(val>=5){
+                                map.set(str,val-5) ;
+                                ws.send(JSON.stringify({
+                                        op: 1,
+                                        lc: d.lc,
+                                        le: d.le,
+                                        se: d.se,
+                                        cnt: 5
+                                    }));
+                            }
+                            else {
+                                map.delete(str) ;
+                                ws.send(JSON.stringify({
+                                        op: 1,
+                                        lc: d.lc,
+                                        le: d.le,
+                                        se: d.se,
+                                        cnt: val
+                                    }));
+                            }
+                    }
+                    c[2].innerHTML = `${d.by}/${d.sl}`;
+                    c[3].textContent = `${d.af}`;
+                    c[4].innerHTML = `
+                                      ${Number(d.lf).toFixed(3)}/${d.ld}/${Number(d.lg).toFixed(3)}
+                                        <br>
+                                      ${Number(d.sf).toFixed(3)}/${d.sd}/${Number(d.sg).toFixed(3)} 
+                                      `;
+                    c[5].innerHTML = `${d.ls}/${d.ss}`;
+                    c[6].innerHTML = `${Number(d.ln/1000000).toFixed(1)}/${Number(d.sn/1000000).toFixed(1)}`;
+                    c[7].innerHTML = `${d.lp}/${d.sp}`;
+                    c[8].innerHTML = `${d.lt}/${d.st}`;
+                    c[9].innerHTML = `${d.lm}/${d.sm}/${d.mi}`;
+                    c[10].innerHTML = `${d.lx}/${d.sx}/${d.cntId}`;
+                    if(row.querySelector('input[name="cnt"]').dataset.editing !== '1')
+                        row.querySelector('input[name="cnt"]').value = d.cnt ?? '';
+                    if(row.querySelector('input[name="us"]').dataset.editing !== '1')
+                        row.querySelector('input[name="us"]').value  = d.us ?? '';
+                    if(row.querySelector('input[name="by1"]').dataset.editing !== '1')
+                        row.querySelector('input[name="by1"]').value = d.by1 ?? '';
+                    if(row.querySelector('input[name="sl1"]').dataset.editing !== '1')
+                        row.querySelector('input[name="sl1"]').value = d.sl1 ?? '';
+                    if (d.sl1 != null && d.sl1 !== '') 
+                         ws.send(JSON.stringify({
+                            op: 1,
+                            lc: d.lc,
+                            le: d.le,
+                            se: d.se,
+                            cnt1: 5
+                        }));
+                    if(row.querySelector('input[name="af1"]').dataset.editing !== '1')
+                        row.querySelector('input[name="af1"]').value = d.af1 ?? '';
+                }
+            };
+            ws.onclose = () => {
+                clearInterval(timeId);
+                console.log("reconnecting....");
+                setTimeout(connect, 1000);
+            };
+        }
+        tbody.addEventListener('click', (e) => {
+            const row = e.target.closest('tr');
+            if (e.target.tagName === 'INPUT'||!row) 
+                return;
+            const lc = row.cells[0].textContent , 
+                  [le, se] = row.cells[1].textContent.split('/');
+            ws.send(JSON.stringify({ op: 0, lc, le, se}));
+            row.style.backgroundColor = '#17a05e';     
+            setTimeout(() => row.style.backgroundColor = '', 300);
+        });
+        const map = new Map();
+        function sendRowData(lc, le_se, fieldName, fieldValue) {
+            const [le, se] = le_se.split('/');
+            if (fieldName === 'cnt')
+                if(fieldValue>0)
+                    map.set(le+lc+se,fieldValue) ;
+                else{
+                    map.delete(le+lc+se,fieldValue) ;
+                    ws.send(JSON.stringify({ op: 1, lc, le,se, [fieldName]: fieldValue }));
+                }
+            else
+                ws.send(JSON.stringify({ op: 1, lc, le,se, [fieldName]: fieldValue }));
+        }
+        connect();
+    </script>
+</body>
+</html>
